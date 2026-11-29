@@ -13,9 +13,14 @@ use SimpleSAML\XML\Exception\RuntimeException;
 use SimpleSAML\XPath\XPath;
 
 use function file_get_contents;
+use function mb_convert_encoding;
+use function preg_match;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
+use function str_starts_with;
+use function strlen;
+use function substr;
 
 /**
  * @package simplesamlphp/xml-common
@@ -30,6 +35,10 @@ final class DOMDocumentFactory
      * @var non-negative-int
      */
     public const int DEFAULT_OPTIONS_BASE = \LIBXML_COMPACT | \LIBXML_NONET | \LIBXML_NSCLEAN;
+
+    /**
+     */
+    public const int DOCTYPE_CHECK_PREFIX_LENGTH = 1024;
 
 
     /**
@@ -69,16 +78,19 @@ final class DOMDocumentFactory
         ?int $options = null,
     ): Dom\XMLDocument {
         Assert::notWhitespaceOnly($xml);
-        Assert::notRegex(
-            $xml,
-            '/<(\s*)!(\s*)DOCTYPE/',
-            'Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body',
-            RuntimeException::class,
-        );
+        self::assertNoDoctype($xml);
 
         $options = $options ?? self::getDefaultOptions();
+        $prefix = substr($xml, 0, self::DOCTYPE_CHECK_PREFIX_LENGTH);
+        $family = self::detectXmlEncodingFamily($prefix);
 
-        $domDocument = self::create();
+        if ($family !== 'utf-8' && $family !== 'ascii') {
+            $converted = @mb_convert_encoding($xml, 'UTF-8', $family);
+            if ($converted === false) {
+                throw new RuntimeException('Unable to convert XML encoding to UTF-8');
+            }
+            $xml = $converted;
+        }
 
         // Convert parser warnings/notices into DOMException to avoid PHP warnings leaking into test output
         set_error_handler(
@@ -91,7 +103,9 @@ final class DOMDocumentFactory
         );
 
         try {
-            $loaded = $domDocument->createFromString($xml, $options, $domDocument->characterSet);
+            // Now always parse as UTF-8
+            $domDocument = self::create();
+            $loaded = $domDocument->createFromString($xml, $options, 'UTF-8');
         } finally {
             restore_error_handler();
         }
@@ -249,5 +263,100 @@ final class DOMDocumentFactory
         }
 
         return null;
+    }
+
+
+    /**
+     * @throws \SimpleSAML\XML\Exception\RuntimeException
+     */
+    public static function assertNoDoctype(string $xml): void
+    {
+        // Fast path – UTF-8 / ASCII-compatible
+        if (preg_match('/<\s*!\s*DOCTYPE\b/i', $xml) === 1) {
+            throw new RuntimeException(
+                'Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body',
+            );
+        }
+
+        $prefix = substr($xml, 0, self::DOCTYPE_CHECK_PREFIX_LENGTH);
+        $family = self::detectXmlEncodingFamily($prefix);
+
+        if ($family === 'utf-8' || $family === 'ascii') {
+            return;
+        }
+
+        $decoded = @mb_convert_encoding($prefix, 'UTF-8', $family);
+        if ($decoded === false) {
+            return; // or throw if you prefer a stricter posture
+        }
+
+        if (preg_match('/<\s*!\s*DOCTYPE\b/i', $decoded) === 1) {
+            throw new RuntimeException(
+                'Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body',
+            );
+        }
+    }
+
+
+    /**
+     * Detect the encoding family from the first bytes of an XML document
+     * according to the rules in the XML 1.0 specification (Appendix F  – Autodetection of Character Encodings).
+     *
+     * @return string One of: 'utf-8', 'utf-16be', 'utf-16le', 'ucs-4be', 'ucs-4le', 'ascii'
+     */
+    public static function detectXmlEncodingFamily(string $bytes): string
+    {
+        $len = strlen($bytes);
+        if ($len < 2) {
+            return 'utf-8';
+        }
+
+        // BOMs (most specific first)
+        if (str_starts_with($bytes, "\xEF\xBB\xBF")) {
+            return 'utf-8';
+        }
+
+        if (str_starts_with($bytes, "\xFE\xFF")) {
+            return 'utf-16be';
+        }
+
+        if (str_starts_with($bytes, "\xFF\xFE\x00\x00")) {
+            return 'ucs-4le';
+        }
+
+        if (str_starts_with($bytes, "\xFF\xFE")) {
+            return 'utf-16le';
+        }
+
+        if (str_starts_with($bytes, "\x00\x00\xFE\xFF")) {
+            return 'ucs-4be';
+        }
+
+        // No BOM – look at the start of a possible XML declaration
+        // <?xml  in different encodings
+        if ($len >= 4) {
+            if (str_starts_with($bytes, "\x3C\x3F\x78\x6D")) {          // <?xm  (UTF-8 / ASCII)
+                return 'utf-8';
+            }
+
+            if (str_starts_with($bytes, "\x00\x3C\x00\x3F")) {          // UTF-16BE
+                return 'utf-16be';
+            }
+
+            if (str_starts_with($bytes, "\x3C\x00\x3F\x00")) {          // UTF-16LE
+                return 'utf-16le';
+            }
+
+            if (str_starts_with($bytes, "\x00\x00\x00\x3C")) {          // UCS-4BE
+                return 'ucs-4be';
+            }
+
+            if (str_starts_with($bytes, "\x3C\x00\x00\x00")) {          // UCS-4LE
+                return 'ucs-4le';
+            }
+        }
+
+        // Fallback
+        return 'utf-8';
     }
 }
