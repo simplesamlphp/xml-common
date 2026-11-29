@@ -8,7 +8,6 @@ use Dom;
 use DOMException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SimpleSAML\Assert\AssertionFailedException;
@@ -55,7 +54,6 @@ final class DOMDocumentFactoryTest extends TestCase
      * Classic external-entity payload aimed at a file we control.
      * The factory must reject the document; the marker must never appear.
      */
-    #[RequiresOperatingSystemFamily('Linux')]
     public function testExternalEntityCannotReadLocalFileUsingDefaultOptions(): void
     {
         // file:// URI pointing at our temporary secret
@@ -68,14 +66,10 @@ final class DOMDocumentFactoryTest extends TestCase
 <foo>&xxe;</foo>
 XML;
 
-        $doc = Dom\XMLDocument::createFromString($payload, DOMDocumentFactory::getDefaultOptions());
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body');
+        DOMDocumentFactory::fromString($payload, DOMDocumentFactory::getDefaultOptions());
         // If we reach here the protection failed – check that the secret did not leak into the document.
-        $xml = $doc->saveXml();
-        $this->assertStringNotContainsString(
-            $this->marker,
-            (string)$xml,
-            'XXE succeeded: local file content was expanded into the document',
-        );
     }
 
 
@@ -83,7 +77,6 @@ XML;
      * Classic external-entity payload aimed at a file we control.
      * The factory must reject the document; the marker must never appear.
      */
-    #[RequiresOperatingSystemFamily('Linux')]
     public function testExternalEntityCannotReadLocalFileUsingNonDefaultOptions(): void
     {
         // file:// URI pointing at our temporary secret
@@ -101,21 +94,16 @@ XML;
             $options &= ~\LIBXML_NO_XXE;
         }
 
-        $doc = Dom\XMLDocument::createFromString($payload, $options | \LIBXML_NOENT);
-        // Check that the secret did leak into the document.
-        $xml = $doc->saveXml();
-        $this->assertStringContainsString(
-            $this->marker,
-            (string)$xml,
-            'XXE succeeded: local file content was expanded into the document',
-        );
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body');
+        DOMDocumentFactory::fromString($payload, $options | \LIBXML_NOENT);
+        // If we reach here the protection failed – check that the secret did not leak into the document.
     }
 
 
     /**
      * Same idea with a UTF-16LE encoded payload.
      */
-    #[RequiresOperatingSystemFamily('Linux')]
     public function testUtf16ExternalEntityCannotReadLocalFileUsingDefaultOptions(): void
     {
         $uri = 'file://' . $this->secretFile;
@@ -130,21 +118,16 @@ XML;
 
         $payload = "\xFF\xFE" . mb_convert_encoding($utf8, 'UTF-16LE', 'UTF-8');
 
-        $doc = Dom\XMLDocument::createFromString($payload, DOMDocumentFactory::getDefaultOptions());
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body');
+        DOMDocumentFactory::fromString($payload, DOMDocumentFactory::getDefaultOptions());
         // If we reach here the protection failed – check that the secret did not leak into the document.
-        $xml = $doc->saveXml();
-        $this->assertStringNotContainsString(
-            $this->marker,
-            (string)$xml,
-            'XXE succeeded: local file content was expanded into the document',
-        );
     }
 
 
     /**
      * Same idea with a UTF-16LE encoded payload.
      */
-    #[RequiresOperatingSystemFamily('Linux')]
     public function testUtf16ExternalEntityCannotReadLocalFileUsingNonDefaultOptions(): void
     {
         $uri = 'file://' . $this->secretFile;
@@ -164,14 +147,10 @@ XML;
             $options &= ~\LIBXML_NO_XXE;
         }
 
-        $doc = Dom\XMLDocument::createFromString($payload, $options | \LIBXML_NOENT);
-        // Check that the secret did leak into the document.
-        $xml = mb_convert_encoding((string)$doc->saveXml(), 'UTF-8', 'UTF-16LE');
-        $this->assertStringContainsString(
-            $this->marker,
-            (string)$xml,
-            'XXE succeeded: local file content was expanded into the document',
-        );
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body');
+        DOMDocumentFactory::fromString($payload, $options | \LIBXML_NOENT);
+        // If we reach here the protection failed – check that the secret did not leak into the document.
     }
 
 
