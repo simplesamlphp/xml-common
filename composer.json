@@ -39,6 +39,7 @@
         "ext-date": "*",
         "ext-dom": "*",
         "ext-libxml": "*",
+        "ext-mbstring": "*",
         "ext-pcre": "*",
         "ext-spl": "*",
         "ext-uri": "*",
@@ -48,8 +49,6 @@
         "simplesamlphp/composer-xmlprovider-installer": "~1.3"
     },
     "require-dev": {
-        "ext-mbstring": "*",
-
         "phpunit/phpunit": "^13.3",
         "simplesamlphp/simplesamlphp-test-framework": "dev-release-2.x"
     },
