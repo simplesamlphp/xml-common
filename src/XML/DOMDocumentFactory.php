@@ -182,6 +182,7 @@ final class DOMDocumentFactory
      * @return \Dom\XMLDocument The same document instance, potentially modified. If the document has no root element
      *                          or no namespace declarations to normalize, it is returned unchanged.
      */
+    #[\Deprecated(message: "Not safe to use; will be removed in a new major release", since: "3.2.0")]
     public static function normalizeDocument(Dom\Document $doc): Dom\Document
     {
         $root = $doc->documentElement;
