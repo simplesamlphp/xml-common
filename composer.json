@@ -7,12 +7,14 @@
     "license": "LGPL-2.1-or-later",
     "authors": [
         {
-            "name": "Jaime Perez",
-            "email": "jaime.perez@uninett.no"
+            "name": "Jaime Pérez Crespo",
+            "role": "Former developer"
         },
         {
             "name": "Tim van Dijen",
-            "email": "tvdijen@gmail.com"
+            "email": "tvdijen@gmail.com",
+            "homepage": "https://www.buymeacoffee.com/tvdijen",
+            "role": "Main developer"
         }
     ],
     "autoload": {
