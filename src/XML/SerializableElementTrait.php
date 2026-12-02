@@ -34,17 +34,9 @@ trait SerializableElementTrait
 
         /** @var \Dom\XMLDocument $doc */
         $doc = $xml->ownerDocument;
-        $doc = Dom\XMLDocument::createFromString($doc->saveXml($doc->documentElement));
-
-        if (static::getNormalization() === true) {
-            $normalized = DOMDocumentFactory::normalizeDocument($doc);
-            $normalized->formatOutput = $this->formatOutput;
-            return $normalized->saveXml($normalized->documentElement);
-        }
-
-        // Non-normalized path
         $doc->formatOutput = $this->formatOutput;
         $doc = Dom\XMLDocument::createFromString($doc->saveXml($doc->documentElement));
+
         return $doc->saveXml($doc->documentElement);
     }
 

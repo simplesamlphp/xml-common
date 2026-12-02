@@ -6,7 +6,6 @@ namespace SimpleSAML\Test\Helper;
 
 use Dom;
 use SimpleSAML\XML\AbstractElement;
-use SimpleSAML\XML\DOMDocumentFactory;
 use SimpleSAML\XML\ExtendableElementTrait;
 use SimpleSAML\XML\SchemaValidatableElementInterface;
 use SimpleSAML\XML\SchemaValidatableElementTrait;
@@ -80,7 +79,6 @@ class ExtendableElement extends AbstractElement implements SchemaValidatableElem
             }
         }
 
-        // @phpstan-ignore argument.type, return.type
-        return DOMDocumentFactory::normalizeDocument($e->ownerDocument)->documentElement;
+        return $e;
     }
 }
