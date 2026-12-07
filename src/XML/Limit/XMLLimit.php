@@ -22,9 +22,13 @@ final class XMLLimit
     private static ?\WeakMap $checked = null;
 
     protected static int $nodeCount = 0;
+
     protected static int $maxAttributeCount = 0;
+
     protected static int $maxObservedDepth = 0;
+
     protected static int $maxObservedNsInScope = 0;
+
 
     public static function setDefault(?XMLLimitConfig $config): void
     {
@@ -37,17 +41,24 @@ final class XMLLimit
         return self::$config ?? XMLLimitConfig::getHardDefaults();
     }
 
+
     public static function flushCaches()
     {
         self::$checked = new WeakMap();
     }
 
+
     public static function assertSafeXML(
-        Dom\Element $root,
+        ?Dom\Element $root,
         ?XMLLimitConfig $config = null,
-    ): void
-    {
+    ): void {
         self::$checked ??= new WeakMap();
+
+        if ($root == null) {
+            throw new StructuralLimitException(
+                sprintf('XML structural limit exceeded: no element provided.'),
+            );
+        }
 
         $doc = $root->ownerDocument;
         if (isset(self::$checked[$doc])) {
@@ -68,10 +79,14 @@ final class XMLLimit
     }
 
 
-    protected static function visitNode( Dom\Node $node,
-                                         int $depth,
-                                         array $inScopeNs ): void
-    {
+    /**
+    * @param array<string, string> $inScopeNs
+     */
+    protected static function visitNode(
+        Dom\Node $node,
+        int $depth,
+        array $inScopeNs,
+    ): void {
         if (++self::$nodeCount > self::$config->maxNode) {
             throw new StructuralLimitException(
                 sprintf('XML structural limit exceeded: more than %d nodes', self::$config->maxNode),
@@ -110,7 +125,7 @@ final class XMLLimit
                     $localNs[$prefix] = $attr->value;
                 }
             }
-            self::$maxAttributeCount = max( self::$maxAttributeCount, $attrCount );
+            self::$maxAttributeCount = max(self::$maxAttributeCount, $attrCount);
 
             $nsInScope = count($localNs);
             if ($nsInScope > self::$config->maxNsInScope) {
@@ -126,5 +141,4 @@ final class XMLLimit
             }
         }
     }
-    
 }
