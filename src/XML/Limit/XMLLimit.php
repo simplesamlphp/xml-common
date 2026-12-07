@@ -42,7 +42,7 @@ final class XMLLimit
     }
 
 
-    public static function flushCaches()
+    public static function flushCaches(): void
     {
         self::$checked = new WeakMap();
     }
