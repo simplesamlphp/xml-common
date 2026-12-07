@@ -58,15 +58,11 @@ final class LimitTest extends TestCase
      */
     public function testSmallXMLGood(): void
     {
-        try {
-            $el = self::$smallDOM->documentElement;
-            $config = new XMLLimitConfig( self::$maxNode, self::$maxAttribute,
-                                          self::$maxNsDecl, self::$maxDepth, self::$maxNsInScope );
-            XMLLimit::assertSafeXML( $el, $config );
-            $this->assertIsObject($el);            
-        }
-        catch( StructuralLimitException $e ) {
-        }
+        $el = self::$smallDOM->documentElement;
+        $config = new XMLLimitConfig( self::$maxNode, self::$maxAttribute,
+                                      self::$maxNsDecl, self::$maxDepth, self::$maxNsInScope );
+        XMLLimit::assertSafeXML( $el, $config );
+        $this->assertIsObject($el);            
     }
 
     public function runTestWithElementAndConfig( $el, $config ): void
