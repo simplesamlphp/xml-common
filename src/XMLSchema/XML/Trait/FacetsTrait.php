@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\XML\Trait;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\XML\Interface\FacetInterface;
 
@@ -42,7 +42,7 @@ trait FacetsTrait
      */
     protected function setFacets(array $facets): void
     {
-        Assert::maxCount($facets, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($facets, XMLLimit::getDefault()->maxNode);
         Assert::allIsInstanceOf($facets, FacetInterface::class, SchemaViolationException::class);
         $this->facets = $facets;
     }

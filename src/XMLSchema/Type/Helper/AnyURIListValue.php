@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\Type\Helper;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\Type\AnyURIValue;
 use SimpleSAML\XMLSchema\Type\Interface\ListTypeInterface;
@@ -28,8 +28,12 @@ class AnyURIListValue extends AnyURIValue implements ListTypeInterface
      */
     protected function validateValue(string $value): void
     {
+        $limits = XMLLimit::getDefault();
         $sanitized = $this->sanitizeValue($value);
-        $uris = preg_split('/[\s]+/', $sanitized, C::UNBOUNDED_LIMIT);
+
+        // Technically the size of a string is not limited in XML, but we enforce a sane number
+        Assert::maxLength($sanitized, $limits->maxTextLen);
+        $uris = preg_split('/[\s]+/', $sanitized, $limits->maxNode);
         Assert::allValidAnyURI($uris, SchemaViolationException::class);
     }
 
@@ -57,7 +61,12 @@ class AnyURIListValue extends AnyURIValue implements ListTypeInterface
      */
     public function toArray(): array
     {
-        $uris = preg_split('/[\s]+/', $this->getValue(), C::UNBOUNDED_LIMIT);
+        $limits = XMLLimit::getDefault();
+        $value = $this->getValue();
+
+        // Technically the size of a string is not limited in XML, but we enforce a sane number
+        Assert::maxLength($value, $limits->maxTextLen);
+        $uris = preg_split('/[\s]+/', $value, $limits->maxNode);
         $uris = str_replace('+', ' ', $uris);
 
         return array_map([AnyURIValue::class, 'fromString'], $uris);

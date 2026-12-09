@@ -8,6 +8,7 @@ use Dom;
 use SimpleSAML\XML\Assert\Assert;
 use SimpleSAML\XML\Constants as C_XML;
 use SimpleSAML\XML\Exception\RuntimeException;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Constants as C_XS;
 
 /**
@@ -112,7 +113,7 @@ class XPath
         $steps = 0;
 
         while ($current instanceof Dom\Element) {
-            if (++$steps > C_XML::UNBOUNDED_LIMIT) {
+            if (++$steps > XMLLimit::getDefault()->maxDepth) {
                 throw new RuntimeException(__METHOD__ . ': exceeded ancestor traversal limit');
             }
 
@@ -150,7 +151,6 @@ class XPath
      * Single-pass subtree scan from the context element to bind prefixes used only on descendants.
      * - Never rebind an already-registered prefix (collision-safe).
      * - Skips 'xmlns' and empty URIs.
-     * - Bounded by UNBOUNDED_LIMIT.
      *
      * @param \Dom\XPath $xp
      * @param \Dom\Node  $node
@@ -170,22 +170,22 @@ class XPath
 
         /** @var array<array{0:\Dom\Element,1:int}> $queue */
         $queue = [[$root, 0]];
+        $limits = XMLLimit::getDefault();
 
         while ($queue) {
             /** @var \Dom\Element $el */
             /** @var int $depth */
             [$el, $depth] = array_shift($queue);
 
-            // Depth guard: cap traversal at UNBOUNDED_LIMIT (root = depth 0).
             // Breaking here halts further descent to avoid pathological depth and excessive work,
             // which is safer in production than risking runaway traversal or hard failures.
             // Trade-off: deeper descendant-only prefixes may remain unregistered, so some
             // prefixed XPath queries might fail; overall processing continues gracefully.
-            if ($depth >= C_XML::UNBOUNDED_LIMIT) {
+            if ($depth >= $limits->maxDepth) {
                 break;
             }
 
-//            if (++$visited > C_XML::UNBOUNDED_LIMIT) {
+//            if (++$visited > $limits->maxNsInScope) {
 //                // Safety valve: stop further traversal to avoid unbounded work and noisy exceptions.
 //                // Returning here halts namespace registration for this subtree, which is safer in
 //                // production than risking pathological O(n) behavior or a hard failure (e.g. throwing

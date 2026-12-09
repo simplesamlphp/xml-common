@@ -7,6 +7,7 @@ namespace SimpleSAML\XMLSchema\XML;
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
 use SimpleSAML\XML\Constants as C_XML;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XML\SchemaValidatableElementInterface;
 use SimpleSAML\XML\SchemaValidatableElementTrait;
 use SimpleSAML\XML\Type\LangValue;
@@ -82,14 +83,16 @@ final class Schema extends AbstractOpenAttrs implements SchemaValidatableElement
         protected ?LangValue $lang = null,
         array $namespacedAttributes = [],
     ) {
-        Assert::maxCount($topLevelElements, C_XML::UNBOUNDED_LIMIT);
+        $limits = XMLLimit::getDefault();
+
+        Assert::maxCount($topLevelElements, $limits->maxNode);
         Assert::allIsInstanceOfAny(
             $topLevelElements,
             [XsInclude::class, Import::class, Redefine::class, Annotation::class],
             SchemaViolationException::class,
         );
 
-        Assert::maxCount($schemaTopElements, C_XML::UNBOUNDED_LIMIT);
+        Assert::maxCount($schemaTopElements, $limits->maxNode);
         Assert::allIsInstanceOfAny(
             $schemaTopElements,
             [

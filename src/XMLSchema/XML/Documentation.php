@@ -8,6 +8,7 @@ use Dom;
 use SimpleSAML\XML\Assert\Assert;
 use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\ExtendableAttributesTrait;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XML\SchemaValidatableElementInterface;
 use SimpleSAML\XML\SchemaValidatableElementTrait;
 use SimpleSAML\XML\Type\LangValue;
@@ -53,7 +54,7 @@ final class Documentation extends AbstractXsElement implements SchemaValidatable
         protected ?AnyURIValue $source = null,
         array $namespacedAttributes = [],
     ) {
-        Assert::lessThanEq($content->count(), C::UNBOUNDED_LIMIT);
+        Assert::lessThanEq($content->count(), XMLLimit::getDefault()->maxNode);
         $this->setAttributesNS($namespacedAttributes);
     }
 

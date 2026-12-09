@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XML\Limit;
 
 use Dom;
+use SimpleSAML\Assert\Assert;
 use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\Exception\StructuralLimitException;
 use WeakMap;
@@ -97,6 +98,7 @@ final class XMLLimit
                 sprintf('XML structural limit exceeded: nesting depth > %d', self::$config->maxDepth),
             );
         }
+        Assert::maxLength($node->textContent, self::$config->maxTextLen);
         self::$maxObservedDepth = max(self::$maxObservedDepth, $depth);
 
         if ($node->nodeType === XML_ELEMENT_NODE) {
