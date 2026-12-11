@@ -8,6 +8,8 @@ use Dom;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SimpleSAML\XML\Limit\XMLLimit;
+use SimpleSAML\XML\Limit\XMLLimitConfig;
 use SimpleSAML\XMLSchema\XML\Schema;
 
 use function dirname;
@@ -20,6 +22,22 @@ use function dirname;
 final class SchemaTest extends TestCase
 {
     private int $failure;
+
+
+    /**
+     */
+    public static function setUpBeforeClass(): void
+    {
+        XMLLimit::setDefault(XMLLimitConfig::getHardDefaults());
+    }
+
+
+    /**
+     */
+    public static function tearDownAfterClass(): void
+    {
+        XMLLimit::setDefault(XMLLimitConfig::getDefaultXMLDefaults());
+    }
 
 
     /**

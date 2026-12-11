@@ -6,7 +6,7 @@ namespace SimpleSAML\XMLSchema\XML;
 
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XML\SchemaValidatableElementInterface;
 use SimpleSAML\XML\SchemaValidatableElementTrait;
 use SimpleSAML\XMLSchema\Exception\InvalidDOMElementException;
@@ -58,7 +58,7 @@ final class Union extends AbstractAnnotated implements
         Assert::allIsInstanceOf($simpleType, LocalSimpleType::class, SchemaViolationException::class);
         Assert::allIsInstanceOf($memberTypes, QNameValue::class, SchemaViolationException::class);
 
-        Assert::maxCount($memberTypes, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($memberTypes, XMLLimit::getDefault()->maxNode);
         if (empty($memberTypes)) {
             Assert::minCount($simpleType, 1, MissingElementException::class);
         }
@@ -109,7 +109,11 @@ final class Union extends AbstractAnnotated implements
         $memberTypes = [];
         $memberTypesValue = self::getOptionalAttribute($xml, 'memberTypes', StringValue::class, null);
         if ($memberTypesValue !== null) {
-            $exploded = explode(' ', strval($memberTypesValue));
+            $limits = XMLLimit::getDefault();
+
+            // Technically the size of a string is not limited in XML, but we enforce a sane number
+            Assert::maxLength(strval($memberTypesValue), $limits->maxTextLen);
+            $exploded = explode(' ', strval($memberTypesValue), $limits->maxNode);
             /** @var \SimpleSAML\XMLSchema\Type\QNameValue[] $memberTypes */
             $memberTypes = array_map(
                 [QNameValue::class, 'fromDocument'],

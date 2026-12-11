@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\Type\Schema;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\Type\NMTokenValue;
 use SimpleSAML\XMLSchema\XML\Enumeration\DerivationControlEnum;
@@ -31,7 +30,8 @@ class BlockSetValue extends NMTokenValue
         $sanitized = $this->sanitizeValue($value);
 
         if ($sanitized !== '#all' && $sanitized !== '') {
-            $list = explode(' ', $sanitized, C::UNBOUNDED_LIMIT);
+            // Unless someone specifies invalid values or duplicate values, this can never be greater than 3 items
+            $list = explode(' ', $sanitized, 3);
 
             // After filtering the allowed values, there should be nothing left
             $filtered = array_diff(

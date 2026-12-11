@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\Type;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\Type\Interface\ListTypeInterface;
 
@@ -37,7 +37,12 @@ class EntitiesValue extends TokenValue implements ListTypeInterface
      */
     public function toArray(): array
     {
-        $tokens = explode(' ', $this->getValue(), C::UNBOUNDED_LIMIT);
+        $limits = XMLLimit::getDefault();
+        $value = $this->getValue();
+
+        // Technically the size of a string is not limited in XML, but we enforce a sane number
+        Assert::maxLength($value, $limits->maxTextLen);
+        $tokens = explode(' ', $value, $limits->maxNode);
         return array_map([EntityValue::class, 'fromString'], $tokens);
     }
 }

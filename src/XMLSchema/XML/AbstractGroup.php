@@ -6,7 +6,7 @@ namespace SimpleSAML\XMLSchema\XML;
 
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Type\IDValue;
 use SimpleSAML\XMLSchema\Type\NCNameValue;
 use SimpleSAML\XMLSchema\Type\QNameValue;
@@ -50,7 +50,7 @@ abstract class AbstractGroup extends AbstractAnnotated
         ?IDValue $id = null,
         array $namespacedAttributes = [],
     ) {
-        Assert::maxCount($particles, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($particles, XMLLimit::getDefault()->maxNode);
 
         parent::__construct($annotation, $id, $namespacedAttributes);
 

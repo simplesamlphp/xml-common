@@ -6,7 +6,7 @@ namespace SimpleSAML\XMLSchema\XML;
 
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\MissingElementException;
 use SimpleSAML\XMLSchema\Type\IDValue;
 use SimpleSAML\XMLSchema\Type\NCNameValue;
@@ -38,7 +38,7 @@ abstract class AbstractKeybase extends AbstractAnnotated
         protected ?IDValue $id = null,
         array $namespacedAttributes = [],
     ) {
-        Assert::maxCount($field, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($field, XMLLimit::getDefault()->maxNode);
         Assert::allIsInstanceOf($field, Field::class, MissingElementException::class);
 
         parent::__construct($annotation, $id, $namespacedAttributes);

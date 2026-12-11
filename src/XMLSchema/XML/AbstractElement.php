@@ -6,7 +6,7 @@ namespace SimpleSAML\XMLSchema\XML;
 
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\ProtocolViolationException;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\Type\BooleanValue;
@@ -78,7 +78,7 @@ abstract class AbstractElement extends AbstractAnnotated
         ?IDValue $id = null,
         array $namespacedAttributes = [],
     ) {
-        Assert::maxCount($identityConstraint, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($identityConstraint, XMLLimit::getDefault()->maxNode);
         Assert::allIsInstanceOf(
             $identityConstraint,
             IdentityConstraintInterface::class,

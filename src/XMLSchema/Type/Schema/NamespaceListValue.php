@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\Type\Schema;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\Type\NMTokensValue;
 use SimpleSAML\XMLSchema\XML\Constants\NS;
@@ -31,7 +31,11 @@ class NamespaceListValue extends NMTokensValue
         $sanitized = $this->sanitizeValue($value);
 
         if ($sanitized !== NS::ANY && $sanitized !== NS::OTHER) {
-            $list = explode(' ', $sanitized, C::UNBOUNDED_LIMIT);
+            $limits = XMLLimit::getDefault();
+
+            // Technically the size of a string is not limited in XML, but we enforce a sane number
+            Assert::maxLength($sanitized, $limits->maxTextLen);
+            $list = explode(' ', $sanitized, $limits->maxNode);
 
             // After filtering the two special namespaces, only AnyURI's should be left
             $filtered = array_diff(

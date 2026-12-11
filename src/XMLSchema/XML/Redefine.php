@@ -6,7 +6,7 @@ namespace SimpleSAML\XMLSchema\XML;
 
 use Dom;
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C_XML;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XML\SchemaValidatableElementInterface;
 use SimpleSAML\XML\SchemaValidatableElementTrait;
 use SimpleSAML\XMLSchema\Constants as C_XS;
@@ -48,7 +48,7 @@ final class Redefine extends AbstractOpenAttrs implements SchemaValidatableEleme
         protected array $redefineElements = [],
         array $namespacedAttributes = [],
     ) {
-        Assert::maxCount($redefineElements, C_XML::UNBOUNDED_LIMIT);
+        Assert::maxCount($redefineElements, XMLLimit::getDefault()->maxNode);
         Assert::allIsInstanceOfAny(
             $redefineElements,
             [RedefinableInterface::class, Annotation::class],

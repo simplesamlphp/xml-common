@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SimpleSAML\XMLSchema\XML\Trait;
 
 use SimpleSAML\XML\Assert\Assert;
-use SimpleSAML\XML\Constants as C;
+use SimpleSAML\XML\Limit\XMLLimit;
 use SimpleSAML\XMLSchema\Exception\SchemaViolationException;
 use SimpleSAML\XMLSchema\XML\AnyAttribute;
 use SimpleSAML\XMLSchema\XML\LocalAttribute;
@@ -71,7 +71,7 @@ trait AttrDeclsTrait
      */
     protected function setAttributes(array $attributes): void
     {
-        Assert::maxCount($attributes, C::UNBOUNDED_LIMIT);
+        Assert::maxCount($attributes, XMLLimit::getDefault()->maxNode);
         Assert::allIsInstanceOfAny(
             $attributes,
             [LocalAttribute::class, ReferencedAttributeGroup::class],
