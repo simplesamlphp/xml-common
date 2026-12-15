@@ -248,7 +248,7 @@ class XPath
     {
         $ret = [];
 
-        $results = $xpCache->query($query, $node);
+        $results = $xpCache->query($query, $node, false);
         Assert::notFalse($results, 'Malformed XPath query or invalid contextNode provided.');
 
         for ($i = 0; $i < $results->length; $i++) {
