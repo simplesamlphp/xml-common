@@ -41,9 +41,9 @@ XML);
 <another><node/></another>
 XML);
 
-        $xpA1 = XPath::getXPath($docA);
-        $xpA2 = XPath::getXPath($docA);
-        $xpB = XPath::getXPath($docB);
+        $xpA1 = XPath::getXPath($docA, true);
+        $xpA2 = XPath::getXPath($docA, true);
+        $xpB = XPath::getXPath($docB, true);
 
         // Cached instance reused per same document
         $this->assertSame($xpA1, $xpA2);
@@ -79,7 +79,7 @@ XML;
         $context = $doc->getElementsByTagName('b')->item(0);
         $this->assertInstanceOf(\DOMElement::class, $context);
 
-        $xp = XPath::getXPath($context);
+        $xp = XPath::getXPath($context, true);
 
         $nodes = XPath::xpQuery($context, 'foo:item', $xp);
         $this->assertCount(1, $nodes);
@@ -89,9 +89,8 @@ XML;
 
     public function testXpQueryThrowsOnMalformedExpression(): void
     {
-        $doc = new DOMDocument();
-        $doc->loadXML('<root><x/></root>');
-        $xp = XPath::getXPath($doc);
+        $doc = DOMDocumentFactory::fromString('<root><x/></root>');
+        $xp = XPath::getXPath($doc, true);
 
         // If xpQuery throws a specific exception, put that class here instead of Throwable.
         $this->expectException(Throwable::class);
@@ -135,7 +134,7 @@ XML;
         $context = $doc->getElementsByTagName('ctx')->item(0);
         $this->assertInstanceOf(DOMElement::class, $context);
 
-        $xp = XPath::getXPath($context);
+        $xp = XPath::getXPath($context, true);
 
         // Passing the guards should register 'foo' so this resolves
         $nodes = XPath::xpQuery($context, 'foo:item', $xp);
@@ -163,7 +162,7 @@ XML;
 
         // getXPath should handle a non-element node, normalize to the nearest element ancestor,
         // and register the 'foo' namespace so a prefixed query works.
-        $xp = XPath::getXPath($text);
+        $xp = XPath::getXPath($text, true);
 
         $nodes = XPath::xpQuery($text, 'ancestor::foo:item', $xp);
         $this->assertCount(1, $nodes);
@@ -188,8 +187,8 @@ XML;
         $attr = $elt->getAttributeNodeNS('urn:bar', 'attr');
         /** @var \DOMAttr $attr */
 
-        // getXPath should normalize from DOMAttr to the element and ensure 'bar' is registered.
-        $xp = XPath::getXPath($attr);
+        // getXPath should normalize from \Dom\Attr to the element and ensure 'bar' is registered.
+        $xp = XPath::getXPath($attr, true);
 
         $nodes = XPath::xpQuery($attr, 'ancestor::bar:elt', $xp);
         $this->assertCount(1, $nodes);
@@ -218,7 +217,7 @@ XML;
         $context = $doc->documentElement?->getElementsByTagName('b')->item(0);
         $this->assertInstanceOf(\DOMElement::class, $context);
 
-        $xp = XPath::getXPath($context);
+        $xp = XPath::getXPath($context, true);
 
         // Using 'xmlns' as a prefix should fail because the code skips binding it.
         libxml_use_internal_errors(true);
@@ -286,7 +285,7 @@ XML;
         $ctx->appendChild($fooItem);
 
         // Use the unprefixed context to ensure ancestor-walk is required.
-        $xp = XPath::getXPath($ctx);
+        $xp = XPath::getXPath($ctx, true);
         $nodes = XPath::xpQuery($ctx, 'foo:item', $xp);
 
         // If attribute-branch registered 'foo', the query resolves.
@@ -307,12 +306,12 @@ XML;
         return [
             "Ancestor-declared 'slate'; top-level person AFTER attributes" => [
                 $base . '/success_response_a.xml',
-                false,
+                true,
                 false,
             ],
             "Ancestor-declared 'slate'; top-level person BEFORE attributes" => [
                 $base . '/success_response_b.xml',
-                false,
+                true,
                 false,
             ],
             "Descendant-only 'slate'; no ancestor binding (fails without autoregister)" => [
