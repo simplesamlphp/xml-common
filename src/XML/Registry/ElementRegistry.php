@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SimpleSAML\XML\Registry;
 
+use Composer\InstalledVersions;
 use DirectoryIterator;
 use SimpleSAML\XML\AbstractElement;
 use SimpleSAML\XML\Assert\Assert;
@@ -11,7 +12,6 @@ use SimpleSAML\XML\Exception\IOException;
 use SimpleSAML\XMLSchema\Exception\InvalidDOMElementException;
 
 use function array_merge_recursive;
-use function dirname;
 use function file_exists;
 use function preg_match;
 
@@ -26,17 +26,26 @@ final class ElementRegistry
 
     private function __construct()
     {
-        // Initialize the registry with all the elements we know
-        $classesDir = dirname(__FILE__, 7) . '/vendor/simplesamlphp/composer-xmlprovider-installer/classes';
+        $installPath = InstalledVersions::getInstallPath(
+            'simplesamlphp/composer-xmlprovider-installer',
+        );
 
-        if (file_exists($classesDir) === true) {
-            $directory = new DirectoryIterator($classesDir);
-            foreach ($directory as $fileInfo) {
-                if ($fileInfo->isFile()) {
-                    if (preg_match('/^element\.registry\.(.*)\.php$/', $fileInfo->getFilename())) {
-                        $this->importFromFile($fileInfo->getPathname());
-                    }
-                }
+        if ($installPath === null) {
+            return;
+        }
+
+        $classesDir = $installPath . '/classes';
+        if (!is_dir($classesDir)) {
+            return;
+        }
+
+        foreach (new DirectoryIterator($classesDir) as $fileInfo) {
+            if (!$fileInfo->isFile()) {
+                continue;
+            }
+
+            if (preg_match('/^element\.registry\.(.*)\.php$/', $fileInfo->getFilename())) {
+                $this->importFromFile($fileInfo->getPathname());
             }
         }
     }

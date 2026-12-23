@@ -46,6 +46,7 @@
         "ext-spl": "*",
         "ext-uri": "*",
 
+        "composer-runtime-api": "^2.2",
         "psr/clock": "^1.0",
         "simplesamlphp/assert": "^4.0",
         "simplesamlphp/composer-xmlprovider-installer": "^1.3"
