@@ -10,7 +10,6 @@ use SimpleSAML\XML\Assert\Assert;
 use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\Exception\IOException;
 use SimpleSAML\XML\Exception\RuntimeException;
-use SimpleSAML\XPath\XPath;
 
 use function file_get_contents;
 use function mb_convert_encoding;
@@ -164,71 +163,6 @@ final class DOMDocumentFactory
     public static function create(string $version = '1.0', string $encoding = 'UTF-8'): Dom\XMLDocument
     {
         return Dom\XMLDocument::createEmpty($version, $encoding);
-    }
-
-
-    /**
-     * Normalize namespace declarations in an XML document.
-     *
-     * This method collects namespace declarations required by prefixed elements and moves the corresponding
-     * {@code xmlns:prefix} declarations to the document root, removing {@code xmlns} / {@code xmlns:*} attributes
-     * from descendant elements.
-     *
-     * Note: this mutates the provided document and is not a substitute for XML canonicalization (C14N).
-     *
-     * @param \Dom\XMLDocument $doc The XML document to normalize.
-     *
-     * @return \Dom\XMLDocument The same document instance, potentially modified. If the document has no root element
-     *                          or no namespace declarations to normalize, it is returned unchanged.
-     */
-    #[\Deprecated(message: "Not safe to use; will be removed in a new major release", since: "3.2.0")]
-    public static function normalizeDocument(Dom\Document $doc): Dom\Document
-    {
-        $root = $doc->documentElement;
-        if ($root === null) {
-            return $doc;
-        }
-
-        $xpath = XPath::getXPath($doc);
-
-        $xmlnsAttributes = [];
-
-        // More reliable collection: look for attributes starting with xmlns on every element
-        foreach ($xpath->query('//*') as $element) {
-            if ($element instanceof Dom\Element) {
-                foreach ($element->attributes as $attr) {
-                    if (str_starts_with($attr->nodeName, 'xmlns')) {
-                        $name = $attr->nodeName;
-                        $value = $attr->nodeValue;
-                        $xmlnsAttributes[$name] = $value;
-                    }
-                }
-            }
-        }
-
-        // Remove from all elements
-        foreach ($xpath->query('//*') as $element) {
-            if ($element instanceof Dom\Element) {
-                $toRemove = [];
-                foreach ($element->attributes as $attr) {
-                    if (str_starts_with($attr->nodeName, 'xmlns')) {
-                        $toRemove[] = $attr->nodeName;
-                    }
-                }
-
-                foreach ($toRemove as $name) {
-                    $element->removeAttribute($name);
-                }
-            }
-        }
-
-        // Re-attach to root
-        foreach ($xmlnsAttributes as $name => $value) {
-            $root->setAttributeNS(C::NS_XMLNS, $name, $value);
-        }
-
-        $options = self::getDefaultOptions();
-        return Dom\XMLDocument::createFromString($doc->saveXml($doc->documentElement), $options, $doc->characterSet);
     }
 
 

@@ -23,7 +23,7 @@ use function sprintf;
  */
 trait XMLElementsTrait
 {
-    protected const string NAMESPACE = 'urn:x-simplesamlphp:namespace';
+    protected const string NS = 'urn:x-simplesamlphp:namespace';
 
 
     protected ?Chunk $chunk = null;
@@ -77,7 +77,7 @@ trait XMLElementsTrait
 
         if (!array_key_exists($x, $this->attribute)) {
             $this->attribute[$x] = new XMLAttribute(
-                static::NAMESPACE,
+                static::NS,
                 'ssp',
                 sprintf('attr%d', $x),
                 StringValue::fromString(sprintf('value%d', $x)),

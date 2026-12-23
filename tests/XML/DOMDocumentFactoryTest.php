@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SimpleSAML\Test\XML;
 
-use Dom;
 use DOMException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -262,24 +261,5 @@ XML;
 
         /** @phpstan-ignore-next-line argument.type */
         DOMDocumentFactory::fromString('');
-    }
-
-
-    public function testNormalizeDocument(): void
-    {
-        $normalized = DOMDocumentFactory::fromFile('tests/resources/xml/domdocument_normalized.xml');
-        $notNormalized = DOMDocumentFactory::fromFile('tests/resources/xml/domdocument_not_normalized.xml');
-        $normalizedDoc = DOMDocumentFactory::normalizeDocument($notNormalized);
-
-        $normalizedRoot = $normalized->documentElement;
-        $this->assertInstanceOf(Dom\Element::class, $normalizedRoot);
-
-        $normalizedDocRoot = $normalizedDoc->documentElement;
-        $this->assertInstanceOf(Dom\Element::class, $normalizedDocRoot);
-
-        $this->assertSame(
-            $normalizedRoot->C14N(),
-            $normalizedDocRoot->C14N(),
-        );
     }
 }
