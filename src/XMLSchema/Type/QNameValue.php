@@ -78,7 +78,7 @@ class QNameValue extends AbstractAnySimpleType
             $this->namespacePrefix = ($namespacePrefix !== null) ? NCNameValue::fromString($namespacePrefix) : null;
             $this->localName = NCNameValue::fromString($localName);
         } else {
-            throw new SchemaViolationException(sprintf('\'%s\' is not a valid xs:QName.', $qName));
+            throw new SchemaViolationException("'{$qName}' is not a valid xs:QName.");
         }
     }
 

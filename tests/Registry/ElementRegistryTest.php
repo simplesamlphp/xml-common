@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use function dirname;
-use function sprintf;
 
 /**
  * Tests for element registry.
@@ -28,7 +27,7 @@ final class ElementRegistryTest extends TestCase
 
         foreach ($namespaces as $namespaceURI => $elements) {
             foreach ($elements as $localName => $fqdn) {
-                $this->assertTrue(class_exists($fqdn), sprintf('Class \'%s\' could not be found.', $fqdn));
+                $this->assertTrue(class_exists($fqdn), "Class '{$fqdn}' could not be found.");
                 $this->assertEquals($fqdn::getLocalName(), $localName);
                 $this->assertEquals($fqdn::getNamespaceURI(), $namespaceURI);
             }

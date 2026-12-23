@@ -59,7 +59,7 @@ trait XPathFilterTrait
         BaseAssert::maxLength(
             $xpathExpression,
             C::XPATH_FILTER_MAX_LENGTH,
-            sprintf('XPath Filter exceeds the limit of 100 characters.'),
+            'XPath Filter exceeds the limit of ' . C::XPATH_FILTER_MAX_LENGTH . ' characters.',
         );
 
         try {

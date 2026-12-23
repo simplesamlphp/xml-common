@@ -56,9 +56,7 @@ final class XMLLimit
         self::$checked ??= new WeakMap();
 
         if ($root == null) {
-            throw new StructuralLimitException(
-                sprintf('XML structural limit exceeded: no element provided.'),
-            );
+            throw new StructuralLimitException('XML structural limit exceeded: no element provided.');
         }
 
         $doc = $root->ownerDocument;

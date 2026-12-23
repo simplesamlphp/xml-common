@@ -22,7 +22,6 @@ use function implode;
 use function in_array;
 use function is_array;
 use function rtrim;
-use function sprintf;
 
 /**
  * Trait for elements that can have arbitrary namespaced attributes.
@@ -230,13 +229,11 @@ trait ExtendableAttributesTrait
             }
 
             $diff = array_diff($actual_namespaces, $allowed_namespaces);
+            $implode = rtrim(implode(', ', $diff));
+            $selfns = self::NS;
             Assert::isEmpty(
                 $diff,
-                sprintf(
-                    'Attributes from namespaces [ %s ] are not allowed inside a %s element.',
-                    rtrim(implode(', ', $diff)),
-                    self::NS,
-                ),
+                "Attributes from namespaces [ {$implode} ] are not allowed inside a {$selfns} element.",
                 SchemaViolationException::class,
             );
         } else {

@@ -21,6 +21,8 @@ use function mb_convert_encoding;
 use function random_bytes;
 use function strval;
 use function sys_get_temp_dir;
+use function tempnam;
+use function unlink;
 
 /**
  * @package simplesamlphp\xml-common
@@ -168,6 +170,18 @@ XML;
         $document = DOMDocumentFactory::fromString($xml);
 
         $this->assertXmlStringEqualsXmlString($xml, strval($document->saveXml()));
+    }
+
+
+    public function testFileWithoutContentIsNotAccepted(): void
+    {
+        $tempdir = sys_get_temp_dir();
+        $prefix = 'ssp';
+        $filename = tempnam($tempdir, $prefix);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("File `{$filename}` does not have content");
+        DOMDocumentFactory::fromFile($filename);
+        unlink($tempdir . DIRECTORY_SEPARATOR . $prefix . $filename);
     }
 
 

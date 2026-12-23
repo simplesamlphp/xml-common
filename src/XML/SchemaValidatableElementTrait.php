@@ -182,7 +182,7 @@ trait SchemaValidatableElementTrait
         }
         $schemaFile = static::SCHEMA;
 
-        Assert::true(file_exists($schemaFile), sprintf("File not found: %s", $schemaFile), IOException::class);
+        Assert::true(file_exists($schemaFile), "File not found: {$schemaFile}", IOException::class);
         return $schemaFile;
     }
 }

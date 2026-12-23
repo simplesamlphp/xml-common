@@ -17,7 +17,6 @@ use function mb_convert_encoding;
 use function preg_match;
 use function restore_error_handler;
 use function set_error_handler;
-use function sprintf;
 use function str_starts_with;
 use function strlen;
 use function substr;
@@ -152,7 +151,7 @@ final class DOMDocumentFactory
             throw new IOException("File '$file' was not loaded;  $error");
         }
 
-        Assert::notWhitespaceOnly($xml, sprintf('File "%s" does not have content', $file), RuntimeException::class);
+        Assert::notWhitespaceOnly($xml, "File `{$file}` does not have content", RuntimeException::class);
 
         return static::fromString($xml, $options);
     }

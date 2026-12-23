@@ -22,7 +22,6 @@ use function implode;
 use function in_array;
 use function is_array;
 use function rtrim;
-use function sprintf;
 
 /**
  * Trait grouping common functionality for elements implementing the xs:any element.
@@ -165,13 +164,11 @@ trait ExtendableElementTrait
             }
 
             $diff = array_diff($actual_namespaces, $allowed_namespaces);
+            $implode = rtrim(implode(', ', $diff));
+            $selfns = self::NS;
             Assert::isEmpty(
                 $diff,
-                sprintf(
-                    'Elements from namespaces [ %s ] are not allowed inside a %s element.',
-                    rtrim(implode(', ', $diff)),
-                    self::NS,
-                ),
+                "Elements from namespaces [ {$implode} ] are not allowed inside a {$selfns} element.",
                 SchemaViolationException::class,
             );
         } elseif ($namespace === NS::OTHER) {

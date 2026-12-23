@@ -56,6 +56,7 @@ final class SchemaValidatableElementTraitTest extends TestCase
         $chunk = DOMDocumentFactory::fromFile($file);
 
         $this->expectException(IOException::class);
+        $this->expectExceptionMessage("File not found: " . Base64BinaryElement::SCHEMA);
         Base64BinaryElement::schemaValidate($chunk);
     }
 }
