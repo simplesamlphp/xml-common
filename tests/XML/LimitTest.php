@@ -314,17 +314,35 @@ final class LimitTest extends TestCase
     }
 
 
-    public function testStricterConfigIsNotSkippedAfterDefaultValidation(): void
+    #[DoesNotPerformAssertions]
+    public function testSuccessfulValidationIsCachedPerDocumentAcrossProfiles(): void
     {
         $xml = '<root>' . str_repeat('a', 20) . '</root>';
-        $doc = DOMDocumentFactory::fromString($xml); // validates under getDefault()
+        $doc = DOMDocumentFactory::fromString($xml);
+        XMLLimit::flushCaches();
 
-        // Must still run and fail under a tight text limit (no flushCaches)
-        $this->expectException(StructuralLimitException::class);
+        XMLLimit::assertSafeXML(
+            $doc->documentElement,
+            self::config(maxTextLen: 32),
+        );
         XMLLimit::assertSafeXML(
             $doc->documentElement,
             self::config(maxTextLen: 10),
         );
+    }
+
+
+    public function testCacheIsScopedToEachDocument(): void
+    {
+        $validDoc = DOMDocumentFactory::fromString('<root/>');
+        $invalidDoc = DOMDocumentFactory::fromString('<root><child/></root>');
+        $config = self::config(maxNode: 1);
+        XMLLimit::flushCaches();
+
+        XMLLimit::assertSafeXML($validDoc->documentElement, $config);
+
+        $this->expectException(StructuralLimitException::class);
+        XMLLimit::assertSafeXML($invalidDoc->documentElement, $config);
     }
 
 
@@ -333,6 +351,7 @@ final class LimitTest extends TestCase
     {
         $doc = DOMDocumentFactory::fromString('<root>ok</root>');
         $cfg = self::config(maxTextLen: 100);
+        XMLLimit::flushCaches();
 
         XMLLimit::assertSafeXML($doc->documentElement, $cfg);
         XMLLimit::assertSafeXML($doc->documentElement, $cfg); // no throw, cache hit

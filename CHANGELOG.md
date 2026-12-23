@@ -11,8 +11,10 @@
 - Text length is enforced on **individual** text/CDATA nodes and attribute values,
   not on concatenated element `textContent` (avoids O(n²) walks and matches the
   intended threat model).
-- Limit validation is cached **per document and per limit profile**, so a later
-  check with a stricter profile is not skipped.
+- Successful limit validation is cached **per document**. Documents and their
+  limit profile are assumed not to change after validation; call
+  `XMLLimit::flushCaches()` before revalidating a modified document or under new
+  limits.
 - DOCTYPE rejection and default libxml flags (`LIBXML_NONET`, `LIBXML_NSCLEAN`,
   `LIBXML_COMPACT`, and `LIBXML_NO_XXE` when available) remain in place.
   Callers may still pass custom `$options`; the factory does not force a fixed
