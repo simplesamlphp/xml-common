@@ -18,7 +18,11 @@ final class XMLLimit
 {
     private static ?XMLLimitConfig $config = null;
 
-    /** @var \WeakMap<\Dom\Document, array<string, true>>|null */
+    /**
+     * Documents are assumed to remain unchanged and use the same limits after validation.
+     *
+     * @var \WeakMap<\Dom\Document, true>|null
+     */
     private static ?\WeakMap $checked = null;
 
     protected static int $nodeCount = 0;
@@ -49,21 +53,10 @@ final class XMLLimit
 
 
     /**
-     * Stable fingerprint of a limit profile (order-independent of object identity).
+     * Validate an XML document once using the selected limit profile.
+     *
+     * The document and its limit profile are assumed not to change after successful validation.
      */
-    private static function configKey(XMLLimitConfig $config): string
-    {
-        return implode(':', [
-            $config->maxNode,
-            $config->maxAttribute,
-            $config->maxNsDecl,
-            $config->maxDepth,
-            $config->maxNsInScope,
-            $config->maxTextLen,
-        ]);
-    }
-
-
     public static function assertSafeXML(
         ?Dom\Element $root,
         ?XMLLimitConfig $config = null,
@@ -82,9 +75,7 @@ final class XMLLimit
         }
 
         $doc = $root->ownerDocument;
-        $key = self::configKey($effective);
-
-        if (isset(self::$checked[$doc][$key])) {
+        if (isset(self::$checked[$doc])) {
             return;
         }
 
@@ -95,9 +86,7 @@ final class XMLLimit
 
         self::visitNode($root, 1, [], $effective);
 
-        $seen = self::$checked[$doc] ?? [];
-        $seen[$key] = true;
-        self::$checked[$doc] = $seen;
+        self::$checked[$doc] = true;
     }
 
 
