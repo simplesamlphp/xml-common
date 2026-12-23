@@ -223,6 +223,7 @@ XML;
 
     public function testStringThatContainsDocTypeIsNotAccepted(): void
     {
+        /** @phpstan-var non-empty-string|false $xml */
         $xml = file_get_contents('tests/resources/xml/domdocument_string_doctype_external_entity.xml');
         $this->assertNotFalse($xml);
 
@@ -236,6 +237,7 @@ XML;
 
     public function testStringThatContainsDocTypeIsNotAccepted2(): void
     {
+        /** @phpstan-var non-empty-string|false $xml */
         $xml = file_get_contents('tests/resources/xml/domdocument_string_doctype_parameter_entity.xml');
         $this->assertNotFalse($xml);
 
