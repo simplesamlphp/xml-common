@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SimpleSAML\Assert\AssertionFailedException;
+use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\DOMDocumentFactory;
 
 use function bin2hex;
@@ -261,5 +262,38 @@ XML;
 
         /** @phpstan-ignore-next-line argument.type */
         DOMDocumentFactory::fromString('');
+    }
+
+
+    public function testLookupNamespaceURIResolvesDefaultInheritedAndShadowedNamespaces(): void
+    {
+        $doc = DOMDocumentFactory::fromString(
+            '<root xmlns="urn:default" xmlns:p="urn:outer">'
+            . '<child xmlns:p="urn:inner"><reset xmlns=""/></child>'
+            . '</root>',
+        );
+        $root = $doc->documentElement;
+        $this->assertNotNull($root);
+        $child = $root->firstElementChild;
+        $this->assertNotNull($child);
+        $reset = $child->firstElementChild;
+        $this->assertNotNull($reset);
+
+        $this->assertSame('urn:default', DOMDocumentFactory::lookupNamespaceURI($child, null));
+        $this->assertSame('urn:inner', DOMDocumentFactory::lookupNamespaceURI($child, 'p'));
+        $this->assertNull(DOMDocumentFactory::lookupNamespaceURI($reset, null));
+        $this->assertSame('urn:inner', DOMDocumentFactory::lookupNamespaceURI($reset, 'p'));
+        $this->assertNull(DOMDocumentFactory::lookupNamespaceURI($reset, 'unbound'));
+    }
+
+
+    public function testLookupNamespaceURIResolvesReservedPrefixes(): void
+    {
+        $doc = DOMDocumentFactory::fromString('<root/>');
+        $root = $doc->documentElement;
+        $this->assertNotNull($root);
+
+        $this->assertSame(C::NS_XML, DOMDocumentFactory::lookupNamespaceURI($root, 'xml'));
+        $this->assertSame(C::NS_XMLNS, DOMDocumentFactory::lookupNamespaceURI($root, 'xmlns'));
     }
 }
