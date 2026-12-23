@@ -29,7 +29,7 @@
             "SimpleSAML\\Test\\Container\\": ["tests/Container/"],
             "SimpleSAML\\Test\\Helper\\": ["tests/Helper/"],
             "SimpleSAML\\Test\\Registry\\": ["tests/Registry/"],
-            "SimpleSAML\\Test\\XML\\": ["tests/XML/"],
+            "SimpleSAML\\Test\\XML\\": ["tests/XML/", "tests/Conformance/"],
             "SimpleSAML\\Test\\XPath\\": ["tests/XPath/"],
             "SimpleSAML\\Test\\XMLSchema\\": ["tests/XMLSchema/"]
         }
