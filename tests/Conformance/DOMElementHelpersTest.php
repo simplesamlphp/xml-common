@@ -10,16 +10,12 @@ use SimpleSAML\XML\DOMDocumentFactory;
 
 final class DOMElementHelpersTest extends TestCase
 {
+    private const string FIXTURE_DIR = __DIR__ . '/../resources/xml/conformance';
+
+
     public function testChildElementLookupAndAttributeExtraction(): void
     {
-        $xml = <<<'XML'
-<root xmlns="urn:example:ns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.0">
-  <meta key="env">prod</meta>
-  <meta key="region">eu-west</meta>
-</root>
-XML;
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/dom-element-helpers.xml');
         $root = $doc->documentElement;
         $this->assertInstanceOf(Dom\Element::class, $root);
 
@@ -36,8 +32,8 @@ XML;
 
     public function testCanonicalizationPreservesEquivalentElementStructure(): void
     {
-        $a = DOMDocumentFactory::fromString('<root xmlns:b="urn:b" xmlns:a="urn:a"><a:x/><b:y/></root>');
-        $b = DOMDocumentFactory::fromString('<root xmlns:a="urn:a" xmlns:b="urn:b"><a:x></a:x><b:y></b:y></root>');
+        $a = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/canonicalization-a.xml');
+        $b = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/canonicalization-b.xml');
 
         $this->assertSame(
             $a->documentElement?->C14N(),

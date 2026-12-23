@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Order xmlns="urn:example:order:1"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       currency="EUR">
+  <Id>ORD-10</Id>
+  <Quantity>1</Quantity>
+  <Comment xsi:nil="true">text</Comment>
+</Order>

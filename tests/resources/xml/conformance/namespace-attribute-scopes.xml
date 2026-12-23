@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns="urn:example:default" xmlns:p="urn:example:outer" plain="root" p:qualified="root">
+  <scope xmlns:p="urn:example:inner" plain="scope" p:qualified="scope"/>
+</root>

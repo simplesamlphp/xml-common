@@ -10,19 +10,12 @@ use SimpleSAML\XML\DOMDocumentFactory;
 
 final class NamespaceRedeclarationTest extends TestCase
 {
+    private const string FIXTURE_DIR = __DIR__ . '/../resources/xml/conformance';
+
+
     public function testPrefixCanBeShadowedInNestedScopeWithoutLeaking(): void
     {
-        $xml = <<<'XML'
-<ns:root xmlns:ns="urn:example:ns1">
-  <ns:outer id="1"/>
-  <ns:scope xmlns:ns="urn:example:ns2">
-    <ns:inner id="2"/>
-  </ns:scope>
-  <ns:after id="3"/>
-</ns:root>
-XML;
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/namespace-prefix-shadowing.xml');
         $xpath = new Dom\XPath($doc);
         $xpath->registerNamespace('ns1', 'urn:example:ns1');
         $xpath->registerNamespace('ns2', 'urn:example:ns2');
@@ -56,17 +49,7 @@ XML;
 
     public function testDefaultNamespaceCanBeOverriddenAndRestored(): void
     {
-        $xml = <<<'XML'
-<Envelope xmlns="urn:example:env">
-  <Header/>
-  <Payload xmlns="urn:example:payload">
-    <Item/>
-  </Payload>
-  <Footer/>
-</Envelope>
-XML;
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/namespace-default-override.xml');
         $root = $doc->documentElement;
         $this->assertNotNull($root);
 
@@ -82,9 +65,7 @@ XML;
 
     public function testEmptyDefaultNamespaceUndeclaration(): void
     {
-        $xml = '<Wrapper xmlns="urn:example:ns"><Plain xmlns=""/></Wrapper>';
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/namespace-default-undeclaration.xml');
         $wrapper = $doc->documentElement;
         $this->assertNotNull($wrapper);
 
@@ -97,13 +78,7 @@ XML;
 
     public function testDefaultNamespaceDoesNotApplyToAttributesAndShadowedPrefixDoes(): void
     {
-        $xml = <<<'XML'
-<root xmlns="urn:example:default" xmlns:p="urn:example:outer" plain="root" p:qualified="root">
-  <scope xmlns:p="urn:example:inner" plain="scope" p:qualified="scope"/>
-</root>
-XML;
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/namespace-attribute-scopes.xml');
         $root = $doc->documentElement;
         $this->assertNotNull($root);
 

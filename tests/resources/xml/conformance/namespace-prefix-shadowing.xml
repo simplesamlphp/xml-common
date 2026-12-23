@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns:root xmlns:ns="urn:example:ns1">
+  <ns:outer id="1"/>
+  <ns:scope xmlns:ns="urn:example:ns2">
+    <ns:inner id="2"/>
+  </ns:scope>
+  <ns:after id="3"/>
+</ns:root>
