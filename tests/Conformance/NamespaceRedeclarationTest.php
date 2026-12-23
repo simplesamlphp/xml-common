@@ -93,4 +93,37 @@ XML;
         $this->assertSame('Plain', $plain->localName);
         $this->assertNull($plain->namespaceURI);
     }
+
+
+    public function testDefaultNamespaceDoesNotApplyToAttributesAndShadowedPrefixDoes(): void
+    {
+        $xml = <<<'XML'
+<root xmlns="urn:example:default" xmlns:p="urn:example:outer" plain="root" p:qualified="root">
+  <scope xmlns:p="urn:example:inner" plain="scope" p:qualified="scope"/>
+</root>
+XML;
+
+        $doc = DOMDocumentFactory::fromString($xml);
+        $root = $doc->documentElement;
+        $this->assertNotNull($root);
+
+        $plainAttribute = $root->getAttributeNodeNS(null, 'plain');
+        $outerAttribute = $root->getAttributeNodeNS('urn:example:outer', 'qualified');
+        $scope = $root->firstElementChild;
+        $this->assertNotNull($plainAttribute);
+        $this->assertNotNull($outerAttribute);
+        $this->assertNotNull($scope);
+
+        $scopePlainAttribute = $scope->getAttributeNodeNS(null, 'plain');
+        $innerAttribute = $scope->getAttributeNodeNS('urn:example:inner', 'qualified');
+        $this->assertNotNull($scopePlainAttribute);
+        $this->assertNotNull($innerAttribute);
+
+        $this->assertSame('urn:example:default', $root->namespaceURI);
+        $this->assertNull($plainAttribute->namespaceURI);
+        $this->assertSame('urn:example:outer', $outerAttribute->namespaceURI);
+        $this->assertNull($scopePlainAttribute->namespaceURI);
+        $this->assertSame('urn:example:inner', $innerAttribute->namespaceURI);
+        $this->assertNull($scope->getAttributeNodeNS('urn:example:outer', 'qualified'));
+    }
 }
