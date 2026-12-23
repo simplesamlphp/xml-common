@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root xmlns:foo="https://example.org/foo">
+  <foo:item>ok</foo:item>
+</root>

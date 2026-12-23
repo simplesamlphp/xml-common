@@ -22,21 +22,16 @@ use function libxml_use_internal_errors;
 #[CoversClass(XPath::class)]
 final class XPathTest extends TestCase
 {
+    private const string FIXTURE_DIR = __DIR__ . '/../resources/xml/xpath';
+
+
     public function testGetXPathCachesPerDocumentAndRegistersCoreNamespaces(): void
     {
         // Doc A with an xml:space attribute to validate 'xml' prefix usage works
-        $docA = DOMDocumentFactory::fromString(<<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root xml:space="preserve" xmlns:xml="http://www.w3.org/XML/1998/namespace">
-  <child>value</child>
-</root>
-XML);
+        $docA = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/core-xml-namespace.xml');
 
         // Doc B is different
-        $docB = DOMDocumentFactory::fromString(<<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<another><node/></another>
-XML);
+        $docB = DOMDocumentFactory::fromString('<another><node/></another>');
 
         $xpA1 = XPath::getXPath($docA);
         $xpA2 = XPath::getXPath($docA);
@@ -58,18 +53,7 @@ XML);
 
     public function testAncestorNamespaceRegistrationAllowsCustomPrefixes(): void
     {
-        // Custom namespace declared on the root; query from a descendant node
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<r xmlns:foo="https://example.org/foo">
-  <a>
-    <b>
-      <foo:item>ok</foo:item>
-    </b>
-  </a>
-</r>
-XML;
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/ancestor-prefix-declaration.xml');
 
         // Use a deep context node to ensure ancestor-walk picks up xmlns:foo from root
         $context = $doc->getElementsByTagName('b')->item(0);
@@ -115,16 +99,7 @@ XML;
     {
         // This XML ensures we hit the detection branch and pass the second guard:
         // - xmlns:foo="urn:two" should be detected and registered
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root>
-  <ctx xmlns:foo="urn:two">
-    <foo:item>ok</foo:item>
-  </ctx>
-</root>
-XML;
-
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/context-prefix-declaration.xml');
 
         $context = $doc->getElementsByTagName('ctx')->item(0);
         $this->assertInstanceOf(Dom\Element::class, $context);
@@ -140,13 +115,7 @@ XML;
 
     public function testNormalizationFromTextNode(): void
     {
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<r xmlns:foo="https://example.org/foo">
-  <a><foo:item>ok</foo:item></a>
-</r>
-XML;
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/text-context.xml');
 
         $item = $doc->getElementsByTagNameNS('https://example.org/foo', 'item')->item(0);
         $this->assertInstanceOf(Dom\Element::class, $item);
@@ -166,13 +135,7 @@ XML;
 
     public function testNormalizationFromAttributeNode(): void
     {
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns:bar="urn:bar">
-  <bar:elt bar:attr="v"><x/></bar:elt>
-</root>
-XML;
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/attribute-context.xml');
 
         $elt = $doc->getElementsByTagNameNS('urn:bar', 'elt')->item(0);
         $this->assertInstanceOf(Dom\Element::class, $elt);
@@ -198,13 +161,7 @@ XML;
     {
         // Default namespace present; no prefixed declaration.
         // The guard should skip registering 'xmlns' as a usable prefix.
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns="urn:def">
-  <a><b>t</b></a>
-</root>
-XML;
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/default-namespace.xml');
 
         $context = $doc->documentElement?->getElementsByTagName('b')->item(0);
         $this->assertInstanceOf(Dom\Element::class, $context);
@@ -230,16 +187,10 @@ XML;
     public function testSkipsEmptyUriNamespaceDeclaration(): void
     {
         // An empty-URI namespace declaration must be ignored by the guard ($uri === '').
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns:empty="">
-  <child>t</child>
-</root>
-XML;
         // Attempting to use the 'empty' prefix should fail because it wasn't registered.
         libxml_use_internal_errors(true);
         try {
-            $doc = DOMDocumentFactory::fromString($xml);
+            $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/empty-prefix-namespace.xml');
             $context = $doc->getElementsByTagName('child')->item(0);
             $this->assertInstanceOf(Dom\Element::class, $context);
 
@@ -381,13 +332,7 @@ XML;
 
     public function testFindElementFindsDirectChildWithPrefixWhenNsOnRoot(): void
     {
-        $xml = <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<root xmlns:foo="https://example.org/foo">
-  <foo:item>ok</foo:item>
-</root>
-XML;
-        $doc = DOMDocumentFactory::fromString($xml);
+        $doc = DOMDocumentFactory::fromFile(self::FIXTURE_DIR . '/find-prefixed-child.xml');
         $root = $doc->documentElement;
         $this->assertInstanceOf(Dom\Element::class, $root);
 

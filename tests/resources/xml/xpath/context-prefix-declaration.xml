@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <ctx xmlns:foo="urn:two">
+    <foo:item>ok</foo:item>
+  </ctx>
+</root>

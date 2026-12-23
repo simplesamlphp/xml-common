@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<r xmlns:foo="https://example.org/foo">
+  <a>
+    <b>
+      <foo:item>ok</foo:item>
+    </b>
+  </a>
+</r>
