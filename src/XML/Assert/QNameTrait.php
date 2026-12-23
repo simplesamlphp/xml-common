@@ -11,6 +11,7 @@ use InvalidArgumentException;
  */
 trait QNameTrait
 {
+    // phpcs:disable Generic.Files.LineLength.TooLong
     private static string $qname_regex = '/
 (?(DEFINE)
   (?<NCNameStartChar>
@@ -26,6 +27,7 @@ trait QNameTrait
 )
 ^(?:(?<prefix>(?&NCName)):)?(?<local>(?&NCName))$
 /uxD';
+    // phpcs:enable
 
 
     /**

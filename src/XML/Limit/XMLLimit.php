@@ -108,9 +108,10 @@ final class XMLLimit
             foreach ($node->attributes ?? [] as $attr) {
                 $attrCount++;
                 if ($attrCount > self::$config->maxAttribute) {
-                    throw new StructuralLimitException(
-                        sprintf('XML structural limit exceeded: element has > %d attributes', self::$config->maxAttribute),
-                    );
+                    throw new StructuralLimitException(sprintf(
+                        'XML structural limit exceeded: element has > %d attributes',
+                        self::$config->maxAttribute,
+                    ));
                 }
                 // xmlns or xmlns:prefix
                 if ($attr->namespaceURI === C::NS_XMLNS || str_starts_with($attr->name, 'xmlns')) {

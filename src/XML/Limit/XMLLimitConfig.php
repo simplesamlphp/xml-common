@@ -18,7 +18,8 @@ final class XMLLimitConfig
 
     public const int HARD_MAX_NS_IN_SCOPE     = 128;     // distinct prefixes/namespaces visible at any point
 
-    public const int HARD_MAX_TEXT_LENGTH     = 9500000; // max size for XML text-nodes and attribute-values (slightly under libxml2’s 10 MiB limit)
+    // slightly under libxml2’s 10 MiB limit
+    public const int HARD_MAX_TEXT_LENGTH     = 9500000; // max size for XML text-nodes and attribute-values
 
     // Conservative defaults that still allow every common legitimate XML-document
     public const int DEFAULT_MAX_NODE         = 25000;   // total Element + Attribute + Text + ...

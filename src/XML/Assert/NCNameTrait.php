@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace SimpleSAML\XML\Assert;
 
-use InvalidArgumentException;
+use SimpleSAML\XMLSchema\Exception\InvalidDOMAttributeException;
 
 /**
  * @package simplesamlphp/xml-common
  */
 trait NCNameTrait
 {
+    // phpcs:disable Generic.Files.LineLength.TooLong
     private static string $ncname_regex = '/
 (?(DEFINE)
   (?<NCNameStartChar>
@@ -26,6 +27,7 @@ trait NCNameTrait
 )
 ^(?&NCName)$
 /uxD';
+    // phpcs:enable
 
 
     /**
@@ -37,8 +39,8 @@ trait NCNameTrait
         parent::regex(
             $value,
             self::$ncname_regex,
-            $message ?: '"%s" is not a valid xs:NCName',
-            InvalidArgumentException::class,
+            $message ?: '%s is not a valid xs:NCName',
+            InvalidDOMAttributeException::class,
         );
     }
 }

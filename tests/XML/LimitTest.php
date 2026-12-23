@@ -40,8 +40,8 @@ final class LimitTest extends TestCase
     {
 
         self::$smallDOM = DOMDocumentFactory::fromString(
-            '<root xmlns:ssp="urn:x-simplesamlphp:phpunit" xmlns:ssp2="urn:x-simplesamlphp:phpunit2" xmlns:ssp3="urn:x-simplesamlphp:phpunit3" '
-            . ' ssp:test1="testvalue1">'
+            '<root xmlns:ssp="urn:x-simplesamlphp:phpunit" xmlns:ssp2="urn:x-simplesamlphp:phpunit2"'
+            . ' xmlns:ssp3="urn:x-simplesamlphp:phpunit3" ssp:test1="testvalue1">'
             . '<child1 attr1="x" attr2="y" attr3="z" attr4="a" attr5="b"/>'
             . ' <child2><subchild1/></child2><child3/>'
             . ' <child4 xmlns:sspl1="urn:x-simplesamlphp:phpunit1" xmlns:sspl2="urn:x-simplesamlphp:phpunit2" '

@@ -78,7 +78,7 @@ abstract class AbstractElement implements
         $qName = $prefix ? ($prefix . ':' . $localName) : $localName;
         if (!$xml->hasAttribute($name)) {
             throw new MissingAttributeException("Missing `{$name}` attribute on `{$qName}`.");
-        };
+        }
 
         $value = $xml->getAttribute($name);
         return ($type === QNameValue::class) ? QNameValue::fromDocument($value, $xml) : $type::fromString($value);
