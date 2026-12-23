@@ -14,6 +14,7 @@ use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\DOMDocumentFactory;
 
 use function bin2hex;
+use function file_get_contents;
 use function file_put_contents;
 use function getmypid;
 use function is_file;
@@ -222,7 +223,9 @@ XML;
 
     public function testStringThatContainsDocTypeIsNotAccepted(): void
     {
-        $xml = '<!DOCTYPE foo [<!ELEMENT foo ANY > <!ENTITY xxe SYSTEM "file:///dev/random" >]><foo />';
+        $xml = file_get_contents('tests/resources/xml/domdocument_string_doctype_external_entity.xml');
+        $this->assertNotFalse($xml);
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(
             'Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body',
@@ -233,9 +236,9 @@ XML;
 
     public function testStringThatContainsDocTypeIsNotAccepted2(): void
     {
-        $xml = '<?xml version="1.0" encoding="ISO-8859-1"?>
-               <!DOCTYPE foo [<!ENTITY % exfiltrate SYSTEM "file://dev/random">%exfiltrate;]>
-               <foo>y</foo>';
+        $xml = file_get_contents('tests/resources/xml/domdocument_string_doctype_parameter_entity.xml');
+        $this->assertNotFalse($xml);
+
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(
             'Dangerous XML detected, DOCTYPE nodes are not allowed in the XML body',
