@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Order xmlns="urn:example:order:1" currency="EUR">
+  <Id>ORD-9</Id>
+  <Quantity>1</Quantity>
+  <Tags><Tag>a</Tag><Tag>b</Tag><Tag>c</Tag></Tags>
+</Order>

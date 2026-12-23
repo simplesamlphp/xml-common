@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:example:order:1"
+           xmlns="urn:example:order:1"
+           xmlns:tns="urn:example:order:1"
+           elementFormDefault="qualified">
+  <xs:element name="Order">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Id" type="xs:string"/>
+        <xs:element name="Quantity" type="xs:positiveInteger"/>
+        <xs:element name="Tags" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Tag" type="xs:string" minOccurs="1" maxOccurs="2"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Comment" type="xs:string" nillable="true" minOccurs="0"/>
+        <xs:element name="Code" type="xs:string" nillable="false" minOccurs="0"/>
+        <xs:element name="Items" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Item" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="sku" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="References" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Reference" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="currency" type="xs:string" use="required"/>
+    </xs:complexType>
+    <xs:key name="itemSku">
+      <xs:selector xpath="tns:Items/tns:Item"/>
+      <xs:field xpath="@sku"/>
+    </xs:key>
+    <xs:keyref name="itemReference" refer="tns:itemSku">
+      <xs:selector xpath="tns:References/tns:Reference"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+</xs:schema>
