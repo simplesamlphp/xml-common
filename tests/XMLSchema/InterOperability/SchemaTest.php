@@ -23,11 +23,14 @@ final class SchemaTest extends TestCase
 {
     private int $failure;
 
+    private static XMLLimitConfig $backupConfig;
+
 
     /**
      */
     public static function setUpBeforeClass(): void
     {
+        self::$backupConfig = XMLLimit::getDefault();
         XMLLimit::setDefault(XMLLimitConfig::getHardDefaults());
     }
 
@@ -36,7 +39,7 @@ final class SchemaTest extends TestCase
      */
     public static function tearDownAfterClass(): void
     {
-        XMLLimit::setDefault(XMLLimitConfig::getDefaultXMLDefaults());
+        XMLLimit::setDefault(self::$backupConfig);
     }
 
 

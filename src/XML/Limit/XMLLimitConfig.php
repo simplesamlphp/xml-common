@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace SimpleSAML\XML\Limit;
 
+use SimpleSAML\XML\Assert\Assert;
+
 final class XMLLimitConfig
 {
-    // Hard defaults that must be enforced at all time
     // while making the O(KN²) / O(N²) / O(D³W²) paths impractical.
     public const int HARD_MAX_NODE            = 100000;  // total Element + Attribute + Text + ...
 
@@ -60,6 +61,12 @@ final class XMLLimitConfig
         public int $maxNsInScope = self::DEFAULT_MAX_NS_IN_SCOPE,
         public int $maxTextLen = self::DEFAULT_MAX_TEXT_LENGTH,
     ) {
+        Assert::positiveInteger($maxNode);
+        Assert::positiveInteger($maxAttribute);
+        Assert::positiveInteger($maxNsDecl);
+        Assert::positiveInteger($maxDepth);
+        Assert::positiveInteger($maxNsInScope);
+        Assert::positiveInteger($maxTextLen);
     }
 
 

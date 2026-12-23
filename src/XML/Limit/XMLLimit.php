@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SimpleSAML\XML\Limit;
 
 use Dom;
-use SimpleSAML\Assert\Assert;
 use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\Exception\StructuralLimitException;
 use WeakMap;
@@ -19,7 +18,7 @@ final class XMLLimit
 {
     private static ?XMLLimitConfig $config = null;
 
-    /** @var \WeakMap<\Dom\Element, true> */
+    /** @var \WeakMap<\Dom\Document, array<string, true>>|null */
     private static ?\WeakMap $checked = null;
 
     protected static int $nodeCount = 0;
@@ -39,7 +38,7 @@ final class XMLLimit
 
     public static function getDefault(): XMLLimitConfig
     {
-        return self::$config ?? XMLLimitConfig::getHardDefaults();
+        return self::$config ?? XMLLimitConfig::getDefaultXMLDefaults();
     }
 
 
@@ -49,97 +48,149 @@ final class XMLLimit
     }
 
 
+    /**
+     * Stable fingerprint of a limit profile (order-independent of object identity).
+     */
+    private static function configKey(XMLLimitConfig $config): string
+    {
+        return implode(':', [
+            $config->maxNode,
+            $config->maxAttribute,
+            $config->maxNsDecl,
+            $config->maxDepth,
+            $config->maxNsInScope,
+            $config->maxTextLen,
+        ]);
+    }
+
+
     public static function assertSafeXML(
         ?Dom\Element $root,
         ?XMLLimitConfig $config = null,
     ): void {
         self::$checked ??= new WeakMap();
 
-        if ($root == null) {
+        if ($root === null) {
             throw new StructuralLimitException('XML structural limit exceeded: no element provided.');
         }
 
-        $doc = $root->ownerDocument;
-        if (isset(self::$checked[$doc])) {
-            return; // already validated this document
+        $effective = $config ?? self::getDefault();
+
+        // Only touch the global default when the caller did not pass a config
+        if ($config === null) {
+            self::$config = $effective;
         }
 
-        $config ??= self::getDefault();
-        self::$config = $config;
+        $doc = $root->ownerDocument;
+        $key = self::configKey($effective);
+
+        if (isset(self::$checked[$doc][$key])) {
+            return;
+        }
 
         self::$nodeCount = 0;
         self::$maxAttributeCount = 0;
         self::$maxObservedDepth = 0;
         self::$maxObservedNsInScope = 0;
 
-        self::visitNode($root, 1, []);
+        self::visitNode($root, 1, [], $effective);
 
-        self::$checked[$doc] = true;
+        $seen = self::$checked[$doc] ?? [];
+        $seen[$key] = true;
+        self::$checked[$doc] = $seen;
     }
 
 
     /**
-    * @param array<string, string> $inScopeNs
+     * @param array<string, string> $inScopeNs
      */
     protected static function visitNode(
         Dom\Node $node,
         int $depth,
         array $inScopeNs,
+        XMLLimitConfig $config,
     ): void {
-        if (++self::$nodeCount > self::$config->maxNode) {
+        if (++self::$nodeCount > $config->maxNode) {
             throw new StructuralLimitException(
-                sprintf('XML structural limit exceeded: more than %d nodes', self::$config->maxNode),
+                sprintf('XML structural limit exceeded: more than %d nodes', $config->maxNode),
             );
         }
-        if ($depth > self::$config->maxDepth) {
+
+        if ($depth > $config->maxDepth) {
             throw new StructuralLimitException(
-                sprintf('XML structural limit exceeded: nesting depth > %d', self::$config->maxDepth),
+                sprintf('XML structural limit exceeded: nesting depth > %d', $config->maxDepth),
             );
         }
-        Assert::maxLength($node->textContent, self::$config->maxTextLen);
+
         self::$maxObservedDepth = max(self::$maxObservedDepth, $depth);
 
-        if ($node->nodeType === XML_ELEMENT_NODE) {
-            /** @var \Dom\Element $node */
-            $attrCount = 0;
-            $nsDeclCount = 0;
-            $localNs = $inScopeNs;
+        // Per-node text data only (not element textContent)
+        if (
+            $node->nodeType === \XML_TEXT_NODE
+            || $node->nodeType === \XML_CDATA_SECTION_NODE
+        ) {
+            self::assertTextLength($node->nodeValue ?? '', $config->maxTextLen, 'text node');
+            return; // no children to walk for limit purposes
+        }
 
-            foreach ($node->attributes ?? [] as $attr) {
-                $attrCount++;
-                if ($attrCount > self::$config->maxAttribute) {
-                    throw new StructuralLimitException(sprintf(
-                        'XML structural limit exceeded: element has > %d attributes',
-                        self::$config->maxAttribute,
-                    ));
-                }
-                // xmlns or xmlns:prefix
-                if ($attr->namespaceURI === C::NS_XMLNS || str_starts_with($attr->name, 'xmlns')) {
-                    $nsDeclCount++;
-                    if ($nsDeclCount > self::$config->maxNsDecl) {
-                        throw new StructuralLimitException(sprintf(
-                            'XML structural limit exceeded: > %d namespace declarations on one element',
-                            self::$config->maxNsDecl,
-                        ));
-                    }
-                    $prefix = $attr->prefix === 'xmlns' ? $attr->localName : '';
-                    $localNs[$prefix] = $attr->value;
-                }
-            }
-            self::$maxAttributeCount = max(self::$maxAttributeCount, $attrCount);
+        if ($node->nodeType !== \XML_ELEMENT_NODE) {
+            return; // comments, PIs, etc.
+        }
 
-            $nsInScope = count($localNs);
-            if ($nsInScope > self::$config->maxNsInScope) {
+        /** @var \Dom\Element $node */
+        $attrCount = 0;
+        $nsDeclCount = 0;
+        $localNs = $inScopeNs;
+
+        foreach ($node->attributes ?? [] as $attr) {
+            $attrCount++;
+            if ($attrCount > $config->maxAttribute) {
                 throw new StructuralLimitException(sprintf(
-                    'XML structural limit exceeded: > %d namespaces in scope',
-                    self::$config->maxNsInScope,
+                    'XML structural limit exceeded: element has > %d attributes',
+                    $config->maxAttribute,
                 ));
             }
-            self::$maxObservedNsInScope = max(self::$maxObservedNsInScope, $nsInScope);
 
-            foreach ($node->childNodes as $child) {
-                self::visitNode($child, $depth + 1, $localNs);
+            self::assertTextLength($attr->value, $config->maxTextLen, 'attribute value');
+
+            if ($attr->namespaceURI === C::NS_XMLNS || str_starts_with($attr->name, 'xmlns')) {
+                $nsDeclCount++;
+                if ($nsDeclCount > $config->maxNsDecl) {
+                    throw new StructuralLimitException(sprintf(
+                        'XML structural limit exceeded: > %d namespace declarations on one element',
+                        $config->maxNsDecl,
+                    ));
+                }
+                $prefix = $attr->prefix === 'xmlns' ? $attr->localName : '';
+                $localNs[$prefix] = $attr->value;
             }
+        }
+        self::$maxAttributeCount = max(self::$maxAttributeCount, $attrCount);
+
+        $nsInScope = count($localNs);
+        if ($nsInScope > $config->maxNsInScope) {
+            throw new StructuralLimitException(sprintf(
+                'XML structural limit exceeded: > %d namespaces in scope',
+                $config->maxNsInScope,
+            ));
+        }
+        self::$maxObservedNsInScope = max(self::$maxObservedNsInScope, $nsInScope);
+
+        foreach ($node->childNodes as $child) {
+            self::visitNode($child, $depth + 1, $localNs, $config);
+        }
+    }
+
+
+    private static function assertTextLength(string $value, int $max, string $what): void
+    {
+        // Match whatever “length” means elsewhere in the library (bytes vs characters).
+        if (strlen($value) > $max) {
+            throw new StructuralLimitException(sprintf(
+                'XML structural limit exceeded: %s longer than %d',
+                $what,
+                $max,
+            ));
         }
     }
 }

@@ -10,6 +10,7 @@ use SimpleSAML\XML\Assert\Assert;
 use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\Exception\IOException;
 use SimpleSAML\XML\Exception\RuntimeException;
+use SimpleSAML\XML\Limit\XMLLimit;
 
 use function file_get_contents;
 use function mb_convert_encoding;
@@ -107,6 +108,9 @@ final class DOMDocumentFactory
         } finally {
             restore_error_handler();
         }
+
+        // Ensure this document adheres to this library's defaults
+        XMLLimit::assertSafeXML($loaded->documentElement);
 
         foreach ($loaded->childNodes as $child) {
             Assert::false(
