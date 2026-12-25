@@ -1,6 +1,7 @@
 # Changelog
 
 ## [4.0.0] - 2026-12-23
+
 ### Security / robustness
 
 - **Structural XML limits** are applied on every document loaded through
